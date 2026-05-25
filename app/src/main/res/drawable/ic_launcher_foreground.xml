@@ -1,0 +1,54 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- Background circle glow -->
+    <path
+        android:pathData="M54,54m-44,0a44,44 0,1 1,88 0a44,44 0,1 1,-88 0"
+        android:fillColor="#FFEAA7" />
+
+    <!-- Cute Toddler Piano Frame -->
+    <path
+        android:pathData="M18,25 h72 v58 c0,4 -3,7 -7,7 H25 c-4,0 -7,-3 -7,-7 Z"
+        android:fillColor="#FF7675" />
+
+    <!-- Keyboard White Keys -->
+    <!-- Key 1 -->
+    <path
+        android:pathData="M24,40 h18 v42 c0,1 -1,2 -2,2 H26 c-1,0 -2,-1 -2,-2 Z"
+        android:fillColor="#FFFFFF" />
+    <!-- Key 2 -->
+    <path
+        android:pathData="M45,40 h18 v42 c0,1 -1,2 -2,2 H47 c-1,0 -2,-1 -2,-2 Z"
+        android:fillColor="#FFFFFF" />
+    <!-- Key 3 -->
+    <path
+        android:pathData="M66,40 h18 v42 c0,1 -1,2 -2,2 H68 c-1,0 -2,-1 -2,-2 Z"
+        android:fillColor="#FFFFFF" />
+
+    <!-- Black Keys -->
+    <path
+        android:pathData="M37,40 h8 v26 h-8 Z"
+        android:fillColor="#2D3436" />
+    <path
+        android:pathData="M59,40 h8 v26 h-8 Z"
+        android:fillColor="#2D3436" />
+
+    <!-- Sparkle Stars -->
+    <!-- Big star -->
+    <path
+        android:pathData="M54,12 L56.5,17.5 L62.5,18 L58,22 L59.5,28 L54,25 L48.5,28 L50,22 L45.5,18 L51.5,17.5 Z"
+        android:fillColor="#FDCB6E" />
+        
+    <!-- Left note spark -->
+    <path
+        android:pathData="M28,18 L29.5,20.5 L32,20.7 L30,22.5 L30.7,25 L28,23.7 L25.3,25 L26,22.5 L24,20.7 L26.5,20.5 Z"
+        android:fillColor="#0984E3" />
+        
+    <!-- Right note spark -->
+    <path
+        android:pathData="M78,16 L79.5,18.5 L82,18.7 L80,20.5 L80.7,23 L78,21.7 L75.3,23 L76,20.5 L74,18.7 L76.5,18.5 Z"
+        android:fillColor="#E84393" />
+</vector>

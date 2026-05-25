@@ -1,0 +1,42 @@
+# Built artifacts and outputs
+bin/
+gen/
+out/
+build/
+app/build/
+.build-outputs/
+
+# Gradle files
+.gradle/
+
+# Kotlin / Metadata
+.kotlin/
+metadata.json
+
+# Android Studio / IntelliJ IDEA / VS Code
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Local configuration files
+local.properties
+.env
+
+# Keystores and private signing files
+*.jks
+*.keystore
+!debug.keystore.base64
+
+# AI Tool directories
+.antigravity/
+
+# OS-generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
