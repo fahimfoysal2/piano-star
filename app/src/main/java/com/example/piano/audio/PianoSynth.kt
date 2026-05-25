@@ -6,6 +6,7 @@ import android.media.AudioTrack
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 object PianoSynth {
@@ -75,8 +76,8 @@ object PianoSynth {
                 }
                 PRECOMPUTED_BUFFERS[note] = buffer
 
-                // Pre-allocate 2 tracks in Static mode for rotating zero-latency overlap play
-                val tracks = List(2) {
+                // Pre-allocate 4 tracks in Static mode for rotating zero-latency overlap play
+                val tracks = List(4) {
                     val track = AudioTrack(
                         AudioManager.STREAM_MUSIC,
                         SAMPLE_RATE,
@@ -99,15 +100,17 @@ object PianoSynth {
     // Play a precompiled note with sub-millisecond start latency
     fun playNote(note: String) {
         val tracks = preallocatedTracks[note]
-        val currentIndex = activeIndices[note] ?: 0
         if (tracks != null && tracks.isNotEmpty()) {
+            val currentIndex = activeIndices[note] ?: 0
+            // Synchronously update index before launching coroutine to avoid rapid tap race conditions
+            activeIndices[note] = (currentIndex + 1) % tracks.size
+            
             CoroutineScope(Dispatchers.Default).launch {
                 try {
                     val track = tracks[currentIndex]
                     track.stop()
                     track.setPlaybackHeadPosition(0)
                     track.play()
-                    activeIndices[note] = (currentIndex + 1) % tracks.size
                 } catch (e: Exception) {
                     Log.e("PianoSynth", "Failed playing pre-allocated track for $note", e)
                     playNoteFallback(note)
@@ -122,6 +125,7 @@ object PianoSynth {
         val freq = NOTE_FREQS[note] ?: return
         val buffer = PRECOMPUTED_BUFFERS[note]
         CoroutineScope(Dispatchers.Default).launch {
+            var track: AudioTrack? = null
             try {
                 val activeBuffer = buffer ?: ShortArray((SAMPLE_RATE * 0.6).toInt()).also {
                     // Simple emergency sine backup if buffer wasn't ready
@@ -129,7 +133,7 @@ object PianoSynth {
                         it[i] = (Math.sin(2.0 * Math.PI * i * freq / SAMPLE_RATE) * 20000).toInt().toShort()
                     }
                 }
-                val track = AudioTrack(
+                track = AudioTrack(
                     AudioManager.STREAM_MUSIC,
                     SAMPLE_RATE,
                     AudioFormat.CHANNEL_OUT_MONO,
@@ -139,8 +143,20 @@ object PianoSynth {
                 )
                 track.write(activeBuffer, 0, activeBuffer.size)
                 track.play()
+                
+                // Wait for sound duration and then clean up resources to prevent AudioTrack leakage
+                delay(700)
+                try {
+                    track.stop()
+                    track.release()
+                } catch (e: Exception) {
+                    // Already released
+                }
             } catch (e: Exception) {
                 Log.e("PianoSynth", "Failed fallback play", e)
+                try {
+                    track?.release()
+                } catch (ex: Exception) {}
             }
         }
     }

@@ -7,7 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Spring
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,6 +52,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -211,8 +212,10 @@ fun PianoScreen(viewModel: PianoViewModel) {
 
             // Reward sparkles overlays
             sparkles.forEach { sp ->
-                SparkleStarItem(spark = sp) {
-                    sparkles.remove(sp)
+                key(sp.id) {
+                    SparkleStarItem(spark = sp) {
+                        sparkles.remove(sp)
+                    }
                 }
             }
 
@@ -257,9 +260,7 @@ fun SparkleStarItem(spark: SparkleBubble, onAnimationComplete: () -> Unit) {
     }
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .clickable(enabled = false) {}
+        modifier = Modifier.fillMaxSize()
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val startX = maxWidth * spark.xFraction
@@ -506,14 +507,23 @@ fun GigglePetItem(
             .background(if (isPressed) Color(0xFFFFEA00) else Color.White)
             .border(2.dp, Color(0xFFFF9100), CircleShape)
             .pointerInput(emoji) {
-                detectTapGestures(
-                    onPress = {
+                awaitPointerEventScope {
+                    while (true) {
+                        val down = awaitFirstDown(requireUnconsumed = false)
                         isPressed = true
                         onPlayNote(notesPool.random())
-                        tryAwaitRelease()
+                        
+                        var isPointerDown = true
+                        while (isPointerDown) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.find { it.id == down.id }
+                            if (change == null || !change.pressed) {
+                                isPointerDown = false
+                            }
+                        }
                         isPressed = false
                     }
-                )
+                }
             },
         contentAlignment = Alignment.Center
     ) {
@@ -795,14 +805,23 @@ fun InteractivePianoKeys(
                     .clip(RoundedCornerShape(12.dp))
                     .background(Color(0xFFE0D8C8)) // Darker bevel backing
                     .pointerInput(note) {
-                        detectTapGestures(
-                            onPress = {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val down = awaitFirstDown(requireUnconsumed = false)
                                 isPressed = true
                                 onKeyPress(note)
-                                tryAwaitRelease()
+                                
+                                var isPointerDown = true
+                                while (isPointerDown) {
+                                    val event = awaitPointerEvent()
+                                    val change = event.changes.find { it.id == down.id }
+                                    if (change == null || !change.pressed) {
+                                        isPointerDown = false
+                                    }
+                                }
                                 isPressed = false
                             }
-                        )
+                        }
                     }
                     .testTag("piano_key_$note")
             ) {
